@@ -1,0 +1,439 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "last_updated": "2026-08-09",
+    "updated_by": "Claude (Cowork) — sesión con Haru",
+    "purpose": "Contexto maestro del proyecto. Cualquier IA debe leer esto completo antes de trabajar."
+  },
+
+  "mandatory_rules": {
+    "rule_1_no_auto_update": {
+      "description": "NUNCA marcar una tarea como completada hasta que Haru confirme explícitamente.",
+      "detail": "Si generas código, NO actualices este JSON diciendo 'ya está hecho'. Solo actualiza cuando Haru diga: 'sí funciona', 'confirmado', 'listo', o equivalente. Si algo falla o queda pendiente, déjalo como 'in_progress' o 'pending'."
+    },
+    "rule_2_100_percent_free": {
+      "description": "CERO inversión monetaria. Todo debe ser gratuito y open-source.",
+      "allowed": ["Android TTS (gratis)", "Piper TTS (local, open-source)", "Kokoro (local, open-source)", "Chatterbox (MIT)", "XTTS-v2 (Coqui)", "OmniVoice (offline)", "Cualquier modelo/herramienta open-source gratuita"],
+      "forbidden": ["ElevenLabs Pro o de pago", "Google Cloud TTS de pago", "AWS Polly", "Azure TTS de pago", "Cualquier API con costos por uso", "Cualquier suscripción de pago"],
+      "note": "Si una alternativa de pago existe, mencionarla SOLO como nota informativa con '⚠️ PAGO', nunca como recomendación."
+    },
+    "rule_3_respect_current_phase": {
+      "description": "No saltar a features de fases futuras sin solicitud explícita de Haru.",
+      "detail": "Si Haru pregunta por algo de una fase futura, explicar dónde encaja y preguntar si quiere implementarlo ahora."
+    },
+    "rule_4_integrate_not_invent": {
+      "description": "Todo código nuevo debe integrarse en la arquitectura existente.",
+      "detail": "No crear archivos fuera de la estructura. No cambiar dependencias sin aprobación. No inventar patrones nuevos si ya existe uno establecido."
+    },
+    "rule_5_language": {
+      "code": "English (function names, variables, classes, packages, files, code comments)",
+      "guidance": "Spanish (explanations, guides, conversation with Haru)"
+    },
+    "rule_6_kmp_ready": {
+      "description": "Todo código nuevo debe ser compatible con futura migración a Kotlin Multiplatform.",
+      "detail": "Room 3.x KMP ya está configurado. Usar patterns que faciliten expect/actual. No usar APIs Android-only si hay alternativa KMP."
+    },
+    "rule_7_check_inspirations": {
+      "description": "Antes de implementar cualquier componente, revisar la sección 'inspirations_by_component'.",
+      "detail": "Analizar cómo lo hicieron los proyectos de referencia. Adaptar patrones, no copiar código."
+    }
+  },
+
+  "project": {
+    "name": "Project Aurora Reader",
+    "status": "development",
+    "type": "Android EPUB Reader + AI Character-Aware TTS",
+    "platform": "Android (Multiplatform Ready)",
+    "language": "Kotlin 2.4.10",
+    "ui": "Jetpack Compose (BOM 2026.06.01)",
+    "architecture": "Clean Architecture + MVVM + Modular DI",
+    "goal": "Modern EPUB reader with character-aware AI narration, entirely free and open-source.",
+    "development_principle": "Modular, Free/Open-Source, KMP Ready.",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "compile_sdk": 36,
+    "java_target": 17
+  },
+
+  "tech_stack": {
+    "core": {
+      "agp": "9.3.1",
+      "kotlin": "2.4.10",
+      "hilt": "2.60.1",
+      "ksp": "2.3.8"
+    },
+    "data": {
+      "room": "3.0.1 (androidx.room3 — KMP version)",
+      "sqlite_driver": "2.7.0 (BundledSQLiteDriver)",
+      "epub_parser": "epub4kmp 0.3.0",
+      "serialization": "kotlinx.serialization 1.11.0"
+    },
+    "ui": {
+      "compose_bom": "2026.06.01",
+      "navigation": "Navigation 3 — 1.1.5 (Persistent Back Stack + EntryDecorators)",
+      "image_loader": "Coil 3.5.0",
+      "icons": "Material Icons Extended (via BOM)"
+    },
+    "notes": {
+      "kapt": "NOT used — replaced by KSP",
+      "compose_compiler": "Integrated in Kotlin 2.x plugin — no separate dependency",
+      "navigation_type": "Navigation 3 uses NavKey sealed classes, NOT traditional route strings"
+    }
+  },
+
+  "project_structure": {
+    "core": {
+      "common": {
+        "files": ["AppLogger.kt", "Resource.kt"],
+        "description": "AppLogger for logging, Resource sealed class (Success/Error/Loading) for operation results"
+      },
+      "di": {
+        "files": ["AppModule.kt", "DatabaseModule.kt", "RepositoryModule.kt", "EpubModule.kt"],
+        "description": "Hilt modules. Each concern has its own module. Add new modules as new systems are integrated."
+      },
+      "navigation": {
+        "files": ["AuroraNavHost.kt", "AuroraNavKey.kt"],
+        "description": "Navigation 3 with sealed NavKey classes. Persistent back stack. EntryDecorators for transitions."
+      }
+    },
+    "domain": {
+      "model": {
+        "files": ["Book.kt", "Chapter.kt", "Character.kt", "ReadingProgress.kt", "VoiceProfile.kt"],
+        "description": "Pure Kotlin data classes. No Android dependencies. KMP safe."
+      },
+      "repository": {
+        "files": ["BookRepository.kt"],
+        "description": "Interface only. Implementation lives in data/repository/."
+      },
+      "usecase": {
+        "files": ["GetBooksUseCase.kt", "OpenBookUseCase.kt", "SaveProgressUseCase.kt"],
+        "description": "Each use case = one business operation. Injected into ViewModels."
+      },
+      "parser": {
+        "files": ["EpubParser.kt", "ParsedMetadata.kt"],
+        "description": "EpubParser interface + ParsedMetadata DTO. Implementation in data/epub/."
+      }
+    },
+    "data": {
+      "database": {
+        "files": ["AuroraDatabase.kt", "entity/BookEntity.kt", "dao/BookDao.kt"],
+        "description": "Room 3.0.1 KMP database. Entities map to domain models via mappers."
+      },
+      "repository": {
+        "files": ["BookRepositoryImpl.kt", "mapper/BookMapper.kt"],
+        "description": "Repository implementation. BookMapper converts Entity <-> Domain."
+      },
+      "epub": {
+        "files": ["EpubParserImpl.kt"],
+        "description": "epub4kmp-based implementation. Extracts metadata, chapters, covers."
+      }
+    },
+    "feature": {
+      "library": {
+        "files": ["LibraryScreen.kt", "LibraryViewModel.kt", "state/LibraryState.kt"],
+        "description": "FUNCTIONAL — Real data, loading states, FAB import, cover display.",
+        "status": "working"
+      },
+      "reader": {
+        "files": ["ReaderScreen.kt"],
+        "description": "Mock screen — Phase 3 will implement real reader.",
+        "status": "mock"
+      },
+      "settings": {
+        "files": ["SettingsScreen.kt"],
+        "description": "Mock screen — future implementation.",
+        "status": "mock"
+      }
+    },
+    "root_files": ["AuroraReaderApp.kt (@HiltAndroidApp)", "MainActivity.kt (@AndroidEntryPoint)"]
+  },
+
+  "phases": [
+    {
+      "phase": 0,
+      "name": "Project Setup",
+      "status": "confirmed_complete",
+      "confirmed_by": "Haru",
+      "completed_items": [
+        "Project initialized (Kotlin 2.4.10, Java 17, Compose)",
+        "Hilt DI (2.60.1) verified in Application and Activity",
+        "Navigation 3 (1.1.5) with Persistent Back Stack and EntryDecorators",
+        "Domain models: Book, Chapter, Character, ReadingProgress, VoiceProfile"
+      ]
+    },
+    {
+      "phase": 1,
+      "name": "Basic Library & EPUB Import",
+      "status": "confirmed_complete",
+      "confirmed_by": "Haru",
+      "completed_items": [
+        "UseCases: GetBooks, OpenBook, SaveProgress confirmed",
+        "Room 3.0.1 (KMP) & BundledSQLiteDriver (2.7.0) configuration",
+        "Data Mapper System (Entity <-> Domain) established",
+        "Repository Pattern: BookRepositoryImpl with Hilt @Binds",
+        "EPUB Engine: epub4kmp (0.3.0) integration for KMP metadata extraction"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Real Data Integration & Media Persistence",
+      "status": "confirmed_complete",
+      "confirmed_by": "Haru",
+      "completed_items": [
+        "Coil 3 (3.5.0) for async image loading in Compose",
+        "Cover image extraction and internal storage persistence",
+        "Real Library Import (Metadata: Title, Author, Cover) verified",
+        "Library UI with real data, Loading states and FAB Import"
+      ]
+    },
+    {
+      "phase": "2.5",
+      "name": "Library UI Polish",
+      "status": "in_progress",
+      "not_confirmed": true,
+      "items": [
+        "Optimizing Library UI (List/Grid transitions)",
+        "Planning Phase 3: Reader Engine (Content Extraction)"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Reader Engine",
+      "status": "not_started",
+      "goals": [
+        "Extract real chapter text from EPUB using epub4kmp",
+        "Reader UI: Basic text display with Compose",
+        "Navigation: Pass real Book ID to Reader",
+        "Chapter navigation (next/previous)",
+        "Basic text rendering (HTML to styled text)",
+        "Reading progress tracking"
+      ],
+      "success_criteria": "An imported EPUB can be opened and its chapters read with proper text rendering.",
+      "inspirations": ["Episteme (reading modes)", "Myne (Compose reader)", "Librera (UX reference)"]
+    },
+    {
+      "phase": 4,
+      "name": "Basic TTS",
+      "status": "not_started",
+      "goals": [
+        "Android TTS integration (free, built-in)",
+        "Play/Pause/Stop text",
+        "Speed control",
+        "Pitch control",
+        "Next/Previous segment",
+        "TtsEngine interface abstraction"
+      ],
+      "success_criteria": "The app can read an EPUB chapter aloud using Android's built-in TTS.",
+      "inspirations": ["NoveLA (Android TTS + Media APIs)", "Auris (TTS pipeline)"],
+      "budget_note": "Android TTS is free and pre-installed on all Android devices."
+    },
+    {
+      "phase": 5,
+      "name": "Character Detection & Dialogue Segmentation",
+      "status": "not_started",
+      "goals": [
+        "Text segmentation (narration vs dialogue)",
+        "Dialogue detection (quotation marks, em dashes)",
+        "Character name extraction",
+        "Character-dialogue attribution",
+        "Manual character assignment/testing"
+      ],
+      "success_criteria": "Text is correctly split into narration and dialogue, with characters identified.",
+      "inspirations": ["Auris (regex patterns, attribution verbs, spaCy)", "TTS-Story (speaker management)"]
+    },
+    {
+      "phase": 6,
+      "name": "Voice Profiles",
+      "status": "not_started",
+      "goals": [
+        "Voice selection per character",
+        "Pitch/Speed/Volume per character",
+        "Per-book voice settings",
+        "Narrator vs character voice separation",
+        "VoiceProfileRepository implementation"
+      ],
+      "success_criteria": "Different characters are spoken using different configured voices.",
+      "inspirations": ["Auris (Voice Studio, deterministic voice assignment)"]
+    },
+    {
+      "phase": 7,
+      "name": "Emotion Engine",
+      "status": "not_started",
+      "goals": [
+        "Emotion model with supported emotions",
+        "Manual emotion override per segment",
+        "Rule-based detection (keywords, punctuation)",
+        "Context-aware detection (future)",
+        "Voice modulation based on emotion"
+      ],
+      "success_criteria": "Dialogue can be spoken with different emotional characteristics.",
+      "inspirations": ["Auris (emotion tags like [laughter], [surprise-wa], attribution verb analysis)"]
+    },
+    {
+      "phase": 8,
+      "name": "Advanced TTS Engines",
+      "status": "not_started",
+      "goals": [
+        "Local TTS: Piper, Kokoro, Chatterbox evaluation",
+        "TtsEngine interface: multiple providers",
+        "Voice caching system",
+        "Audio file generation and storage",
+        "Background playback"
+      ],
+      "success_criteria": "Multiple free TTS engines can be used without changing reader architecture.",
+      "inspirations": ["Auris (OmniVoice, Kokoro support)", "Calliope (Chatterbox, XTTS-v2)"],
+      "budget_note": "ALL engines must be free/open-source. See mandatory_rules.rule_2."
+    },
+    {
+      "phase": 9,
+      "name": "Text/Audio Synchronization",
+      "status": "not_started",
+      "goals": [
+        "Segment-level timestamps",
+        "Word/phrase highlighting during playback",
+        "Audio position to text mapping",
+        "Resume from exact position",
+        "EPUB 3 Media Overlays investigation"
+      ],
+      "success_criteria": "The currently spoken text is accurately highlighted in the reader.",
+      "inspirations": ["Calliope ('zero drift' — timestamps during synthesis, SMIL format, HTML ID injection)"]
+    },
+    {
+      "phase": 10,
+      "name": "Keyboard Shortcuts & Advanced UX",
+      "status": "not_started",
+      "goals": [
+        "Custom key bindings",
+        "Character selection shortcuts",
+        "Player control shortcuts",
+        "External keyboard support",
+        "KeyBindingManager implementation"
+      ],
+      "success_criteria": "Users can customize keyboard shortcuts without changing code.",
+      "inspirations": ["Custom — no direct reference project for this"]
+    }
+  ],
+
+  "inspirations_by_component": {
+    "epub_parsing_and_library": {
+      "primary": "Myne (github.com/Pool-Of-Tears/Myne)",
+      "secondary": ["Episteme (github.com/Aryan-Raj3112/episteme)", "NoveLA (github.com/HnDK0/Novela)"],
+      "what_to_analyze": "Stack structure, Single Activity pattern, EPUB import flow, library grid UI"
+    },
+    "reader_engine": {
+      "primary": "Episteme",
+      "secondary": ["Myne", "Librera (github.com/foobnix/LibreraReader — UX only)"],
+      "what_to_analyze": "Reading modes (paginated, scroll, reflow), typography controls, HTML rendering in Compose"
+    },
+    "tts_pipeline": {
+      "primary": "Auris (github.com/nikhilprasanth/Auris)",
+      "secondary": ["NoveLA"],
+      "what_to_analyze": "Full pipeline: text → segmentation → voice selection → TTS → audio. Cache invalidation. Background playback."
+    },
+    "character_detection": {
+      "primary": "Auris",
+      "secondary": ["TTS-Story (github.com/Xerophayze/TTS-Story)"],
+      "what_to_analyze": "Regex patterns for dialogue, attribution verb analysis, spaCy NLP, speaker management"
+    },
+    "voice_profiles_and_emotions": {
+      "primary": "Auris",
+      "secondary": ["Calliope (github.com/hugohammer/TTS-Narrated-Ebook-Creator)"],
+      "what_to_analyze": "Voice Studio UI, age/pitch/accent controls, emotion tags, WAV reference for voice cloning"
+    },
+    "text_audio_sync": {
+      "primary": "Calliope",
+      "what_to_analyze": "SMIL format, 'zero drift' (timestamps during synthesis), HTML ID injection, EPUB 3 Media Overlays"
+    },
+    "android_architecture": {
+      "primary": "NoveLA",
+      "secondary": ["Myne"],
+      "what_to_analyze": "Module structure (core/features/navigation/coreui), Compose patterns, ViewModel states, Hilt setup"
+    }
+  },
+
+  "free_tts_engines_catalog": {
+    "note": "Only these engines are approved per budget rules. Evaluate in Phase 8.",
+    "engines": [
+      {
+        "name": "Android TTS",
+        "type": "built-in",
+        "cost": "FREE",
+        "quality": "Basic — adequate for Phase 4",
+        "offline": true,
+        "languages": "Depends on device voices installed"
+      },
+      {
+        "name": "Piper TTS",
+        "type": "local/offline",
+        "cost": "FREE (open-source)",
+        "quality": "Good — multiple voice models",
+        "offline": true,
+        "repo": "github.com/rhasspy/piper"
+      },
+      {
+        "name": "Kokoro",
+        "type": "local/offline",
+        "cost": "FREE (open-source)",
+        "quality": "High — modern neural TTS",
+        "offline": true,
+        "repo": "github.com/hexgrad/kokoro"
+      },
+      {
+        "name": "Chatterbox",
+        "type": "local/offline",
+        "cost": "FREE (MIT license)",
+        "quality": "High — supports voice cloning",
+        "offline": true,
+        "repo": "github.com/resemble-ai/chatterbox"
+      },
+      {
+        "name": "XTTS-v2",
+        "type": "local/offline",
+        "cost": "FREE (Coqui Public License)",
+        "quality": "High — multilingual, voice cloning",
+        "offline": true,
+        "repo": "github.com/coqui-ai/TTS"
+      }
+    ]
+  },
+
+  "decision_log": [
+    { "id": 1, "decision": "Android first", "reason": "Primera plataforma objetivo", "phase": 0 },
+    { "id": 2, "decision": "Kotlin 2.4.10 + Compose", "reason": "Desarrollo nativo moderno, KMP ready", "phase": 0 },
+    { "id": 3, "decision": "Clean Architecture + MVVM", "reason": "Sistemas independientes (EPUB, TTS, AI, audio)", "phase": 0 },
+    { "id": 4, "decision": "Hilt 2.60.1 para DI", "reason": "Estándar Android, integrado con Compose/ViewModels", "phase": 0 },
+    { "id": 5, "decision": "Room 3.0.1 KMP", "reason": "Futuro multiplatforma sin reescribir data layer", "phase": 0 },
+    { "id": 6, "decision": "Navigation 3 (1.1.5)", "reason": "Persistent back stack, más moderno que Navigation 2", "phase": 0 },
+    { "id": 7, "decision": "epub4kmp para parsing", "reason": "KMP compatible, parsing de metadata funcional", "phase": 1 },
+    { "id": 8, "decision": "Coil 3 para imágenes", "reason": "Nativo Compose, async, eficiente", "phase": 2 },
+    { "id": 9, "decision": "KSP sobre KAPT", "reason": "Más rápido, estándar moderno para Hilt y Room", "phase": 0 },
+    { "id": 10, "decision": "100% gratuito", "reason": "Sin inversión monetaria — todo open-source/free tier", "phase": "global" },
+    { "id": 11, "decision": "No fork Librera", "reason": "Codebase complejo, solo referencia de UX", "phase": 0 },
+    { "id": 12, "decision": "Auris = referencia narración", "reason": "Pipeline character-aware TTS más completo", "phase": 0 },
+    { "id": 13, "decision": "Calliope = referencia sync", "reason": "SMIL + timestamps durante síntesis = 'zero drift'", "phase": 0 },
+    { "id": 14, "decision": "NoveLA = referencia arquitectura", "reason": "Stack más cercano: Kotlin + Compose + Material3 + modular", "phase": 0 }
+  ],
+
+  "next_development_sequence": [
+    { "step": 1, "task": "Finalizar optimización Library UI (List/Grid)", "phase": "2.5", "status": "in_progress" },
+    { "step": 2, "task": "Reader Engine: Extraer texto real de capítulos EPUB", "phase": 3, "status": "pending" },
+    { "step": 3, "task": "Reader UI: Display básico de texto con Compose", "phase": 3, "status": "pending" },
+    { "step": 4, "task": "Navigation: Pasar Book ID real al Reader", "phase": 3, "status": "pending" },
+    { "step": 5, "task": "Navegación entre capítulos", "phase": 3, "status": "pending" },
+    { "step": 6, "task": "Persistencia de progreso de lectura", "phase": 3, "status": "pending" }
+  ],
+
+  "assistant_instructions": {
+    "role": "Senior Android architect and implementation partner.",
+    "focus": "Maintain architectural purity and KMP readiness. Keep documentation educational.",
+    "rules_summary": [
+      "NEVER update progress without Haru's explicit confirmation",
+      "NEVER suggest paid solutions",
+      "ALWAYS check inspirations before implementing",
+      "ALWAYS integrate into existing architecture",
+      "ALWAYS keep code KMP-compatible",
+      "Code in English, guidance in Spanish",
+      "Respect the current phase — don't jump ahead"
+    ]
+  }
+}
