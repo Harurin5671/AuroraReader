@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 interface BookRepository {
     fun getBooks(): Flow<List<Book>>
     fun getBookById(id: String): Flow<Book?>
-    suspend fun insertBook(book: Book)
+    suspend fun insertBook(book: Book, coverImage: ByteArray? = null)
     suspend fun deleteBook(id: String)
     
     fun getChapters(bookId: String): Flow<List<Chapter>>

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.crowns.app.aurorareader.core.common.Resource
 import com.crowns.app.aurorareader.domain.model.Book
+import com.crowns.app.aurorareader.domain.parser.EpubParser
 import com.crowns.app.aurorareader.domain.repository.BookRepository
 import com.crowns.app.aurorareader.domain.usecase.GetBooksUseCase
 import com.crowns.app.aurorareader.feature.library.state.LibraryState
@@ -25,7 +26,8 @@ import javax.inject.Inject
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     private val getBooksUseCase: GetBooksUseCase,
-    private val repository: BookRepository
+    private val repository: BookRepository,
+    private val epubParser: EpubParser
 ) : ViewModel() {
 
     // Estado interno mutable
@@ -47,21 +49,25 @@ class LibraryViewModel @Inject constructor(
     }
 
     /**
-     * Importación básica para pruebas.
-     * En el futuro, aquí usaremos el EPUB Parser para extraer metadatos reales.
+     * Importación real usando el EPUB Parser.
      */
     fun importBook(uri: Uri) {
         viewModelScope.launch {
+            // Extraemos los metadatos reales del archivo
+            val metadata = epubParser.parseMetadata(uri)
+            
             val newBook = Book(
                 id = UUID.randomUUID().toString(),
-                title = "Libro Importado: ${uri.lastPathSegment}",
-                author = "Desconocido",
-                coverPath = null,
+                title = metadata?.title ?: "Libro Desconocido",
+                author = metadata?.author ?: "Autor Desconocido",
+                coverPath = null, // Se guardará dentro del repositorio
                 filePath = uri.toString(),
                 addedDate = System.currentTimeMillis()
             )
-            repository.insertBook(newBook)
+            
+            repository.insertBook(newBook, metadata?.coverImage)
         }
     }
 }
+
 

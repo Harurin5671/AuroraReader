@@ -10,12 +10,14 @@ kotlin = "2.4.10"
 composeBom = "2026.06.01"
 
 hilt = "2.60.1"
-hiltNavigationCompose = "1.2.0"
+hiltNavigationCompose = "1.4.0"
 ksp = "2.3.8"
 navigation3 = "1.1.5"
 kotlinxSerialization = "1.11.0"
 room3 = "3.0.1"
 sqlite = "2.7.0"
+epub4kmp = "0.3.0"
+coil = "3.5.0"
 #lifecycleViewmodelNavigation3 = "2.10.0"
 
 [libraries]
@@ -46,6 +48,9 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 androidx-room3-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "room3" }
 androidx-room3-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "room3" }
 androidx-sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "sqlite" }
+
+epub4kmp-core = { group = "com.darkrockstudios", name = "epub4kmp-core", version.ref = "epub4kmp" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

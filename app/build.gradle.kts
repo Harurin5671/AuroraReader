@@ -76,5 +76,10 @@ dependencies {
     ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.sqlite.bundled)
 
+    // EPUB & Media
+    implementation(libs.epub4kmp.core)
+    implementation(libs.coil.compose)
+
     implementation(libs.kotlinx.serialization.json)
 }
+
