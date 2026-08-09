@@ -19,6 +19,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         logger.log("Aurora Reader iniciada")
+        
         enableEdgeToEdge()
         setContent {
             AuroraReaderTheme {
@@ -27,3 +28,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
